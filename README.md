@@ -38,17 +38,6 @@ flutter test
 flutter build apk --release
 ```
 
-Prototipe HTML-nya tidak perlu dipasang. Buka saja `index.html` di Chrome atau Edge.
-
-## Isi repo
-
-| Folder | Isi |
-|---|---|
-| `reloop/` | Aplikasi Flutter |
-| `index.html` | Prototipe HTML yang menjadi acuan desain |
-| `preview/` | Sumber video preview 15 detik: animasi, musik, dan skrip render |
-| `banner/` | Banner dan tangkapan layar |
-
 ## Yang belum ada
 
 - Kata sandi belum dicek.

@@ -1,6 +1,8 @@
 # APK dibagikan lewat Releases
 *.apk
 
-# Hasil render, bisa dibuat ulang dari preview/
-preview/*.mp4
-preview/music.wav
+# Prototipe dan aset desain lokal
+/index.html
+/preview/
+/banner/*
+!/banner/banner-baru.jpg
