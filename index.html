@@ -1,0 +1,1056 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>reLoop, ubah sampah jadi hadiah (prototipe)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&display=swap">
+<style>
+:root {
+  color-scheme: light dark;
+  --safe: max(36px, env(safe-area-inset-top));
+  --main: light-dark(#1f45e0, #3d5cff); --on-main: #ffffff;
+  --main-text: light-dark(#1f45e0, #b3c0ff);
+  --main-soft: light-dark(#dfe5ff, #26315f);
+  --hero: light-dark(#1f45e0, #2439a8); --hero-dim: light-dark(#4a69ec, #4a5dc4);
+  --orange: #ff9f43; --on-orange: #331a00; --orange-soft: light-dark(#ffe9d2, #452f1b);
+  --open-text: light-dark(#0f6b4f, #7fd8b6); --red-text: light-dark(#b3261e, #ffb0a8);
+  --bg: light-dark(#f3f5fb, #10131f);
+  --card: light-dark(#ffffff, #1b2030);
+  --hover: light-dark(#eceffa, #252b3e);
+  --line: light-dark(#e3e7f2, #2d3448);
+  --ink: light-dark(#161b2e, #eef0f8);
+  --ink-soft: light-dark(#565d75, #a9b0c6);
+  --off: light-dark(#dde1ec, #333a50);
+  --map-land: light-dark(#e6e9f3, #1b2030);
+  --map-road: light-dark(#ffffff, #363e55);
+  --map-water: light-dark(#bcd3ff, #203666);
+  --map-park: light-dark(#cfe3d8, #23382f);
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { font: 500 1rem/1.5 "Plus Jakarta Sans", system-ui, sans-serif; color: var(--ink); background: light-dark(#d5dcf5, #07090f); display: grid; place-items: center; }
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+b, strong { font-weight: 700; }
+button, input { font: inherit; color: inherit; }
+button { border: 0; background: none; cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--main-text); outline-offset: 2px; }
+h1:focus, h2:focus { outline: none; }
+svg.i { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.phone { position: relative; width: 100%; height: 100dvh; overflow: clip; background: var(--bg); }
+@media (min-width: 600px) {
+  .phone { width: 412px; height: min(892px, calc(100dvh - 32px)); border-radius: 36px; outline: 8px solid light-dark(#161b2e, #000); }
+  .phone::after { content: ""; position: absolute; z-index: 2; top: 11px; left: calc(50% - 11px); width: 22px; height: 22px; border-radius: 50%; background: #05070d; pointer-events: none; }
+}
+.app { height: 100%; isolation: isolate; }
+#pages { height: 100%; position: relative; overflow: clip; }
+.page { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.page:not(.flow) main { padding-bottom: calc(80px + 2.5rem + env(safe-area-inset-bottom)); }
+.fold { display: grid; grid-template-rows: 1fr; }
+.fold > div { min-height: 0; overflow: hidden; }
+.fold.out { grid-template-rows: 0fr; opacity: 0; visibility: hidden; }
+.list > .fold.out { border-top-width: 0; }
+main { flex: 1; overflow-y: auto; scrollbar-width: none; padding: 0 16px 24px; scroll-padding: calc(var(--safe) + 60px) 0 120px; }
+
+.bar { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 10px; margin: 0 -16px; padding: calc(var(--safe) + 8px) 4px 12px 16px; pointer-events: none; }
+.bar > * { position: relative; }
+.bar button { pointer-events: auto; }
+.bar::before { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--bg) 78%, transparent); backdrop-filter: blur(18px) saturate(1.6); }
+.bar.flow { padding-left: 14px; }
+.title { flex: 1; min-width: 0; }
+.title > div { display: inline-flex; align-items: center; gap: 12px; max-width: 100%; vertical-align: top; transform-origin: 0 0; }
+.brand { min-width: 0; overflow-wrap: anywhere; }
+.brand p { font-size: .8125rem; line-height: 1.125rem; color: var(--ink-soft); }
+.avatar { display: block; width: 44px; height: 44px; border-radius: 50%; flex: none; }
+.me { position: relative; padding: 0; border-radius: 50%; flex: none; }
+.me::after { content: ""; position: absolute; inset: -4px; }
+.who { display: grid; justify-items: center; padding: 8px 0 20px; text-align: center; overflow-wrap: anywhere; }
+.who .avatar { width: 96px; height: 96px; margin-bottom: 12px; }
+.who h2 { font-size: 1.5rem; line-height: 2rem; }
+.who .btn { margin-top: 14px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr)); gap: 12px 8px; padding: 16px 12px; border-radius: 22px; background: var(--card); text-align: center; }
+.stats b { display: block; font-size: 1.375rem; line-height: 1.75rem; }
+.switch { position: relative; width: 52px; height: 32px; flex: none; margin-left: auto; border-radius: 16px; background: var(--ink-soft); }
+.switch::after { content: ""; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: var(--card); }
+[aria-checked=true] .switch { background: var(--main); }
+[aria-checked=true] .switch::after { background: #fff; transform: translateX(20px); }
+.leave { color: var(--red-text); }
+.auth { display: flex; flex-direction: column; padding: 0; background: var(--hero); color: #fff; }
+.auth header { display: flex; justify-content: space-between; align-items: flex-start; padding: calc(var(--safe) + 12px) 4px 0 20px; }
+.auth header p { color: #dbe2ff; }
+.auth header .word { color: #fff; font-size: 2.5rem; line-height: 1.15; font-weight: 700; letter-spacing: -.045em; }
+.auth header .icon-btn { color: #cfd8ff; }
+.auth header .icon-btn:hover { background: rgb(255 255 255 / .14); }
+.auth .greet { padding: 20px 20px 0 32px; }
+.auth .greet .mascot { width: 104px; }
+.auth .bubble { margin-bottom: 40px; color: var(--ink); }
+.auth .bubble:hover { background: var(--card); }
+.auth section { position: relative; flex: 1 0 auto; padding: 24px 20px max(16px, env(safe-area-inset-bottom)); border-radius: 28px 28px 0 0; background: var(--bg); color: var(--ink); }
+.auth h1 { font-size: 1.5rem; line-height: 2rem; }
+.auth input { background: var(--card); }
+.pass { position: relative; }
+.pass input { padding-right: 6rem; }
+.pass .btn { position: absolute; right: 4px; bottom: 2px; min-height: 48px; }
+[aria-invalid=true] { border-color: var(--red-text); }
+.error { margin-top: -6px; color: var(--red-text); font-size: .875rem; font-weight: 600; }
+.otp { font-size: 1.5rem; font-weight: 700; letter-spacing: .3em; font-variant-numeric: tabular-nums; }
+.demo-code { padding: 10px 14px; border: 1.5px dashed var(--ink-soft); border-radius: 14px; color: var(--ink-soft); font-size: .875rem; }
+.demo-code b { color: var(--ink); }
+.sheet form > .btn { justify-self: start; margin: -8px 0 -8px -12px; }
+.sheet form .actions { margin-top: 6px; }
+.forgot { justify-self: end; margin: -10px -12px -6px 0; }
+.swap { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; margin-top: 12px; color: var(--ink-soft); }
+.empty { display: grid; justify-items: center; gap: 6px; padding: 72px 16px 0; text-align: center; }
+.empty .mascot { width: 120px; margin-bottom: 12px; }
+.empty .btn { margin-top: 14px; }
+form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 16px; overflow-wrap: anywhere; }
+label { font-size: .875rem; font-weight: 600; }
+input { display: block; width: 100%; min-height: 52px; margin-top: 6px; padding: 10px 16px; border: 1.5px solid var(--ink-soft); border-radius: 14px; background: var(--bg); font-size: 1rem; font-weight: 500; }
+h1 { font-size: 1.25rem; font-weight: 700; line-height: 1.5rem; letter-spacing: -.02em; }
+.progress { display: flex; gap: 6px; margin: 4px 0 16px; }
+.progress i { flex: 1; height: 4px; border-radius: 2px; background: var(--off); }
+.progress i.on { background: var(--main-text); }
+.icon-btn { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; color: var(--ink-soft); flex: none; }
+.icon-btn:hover:not(:disabled) { background: var(--hover); }
+.icon-btn:disabled { opacity: .38; }
+
+h2 { font-size: 1.125rem; font-weight: 700; line-height: 1.5rem; letter-spacing: -.01em; }
+.head { display: flex; align-items: center; justify-content: space-between; margin: 20px 0 4px; min-height: 48px; }
+.muted { color: var(--ink-soft); font-size: .875rem; line-height: 1.3rem; }
+.num { font-variant-numeric: tabular-nums; }
+
+.btn { min-height: 52px; padding: 12px 22px; border-radius: 26px; font-size: .9375rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.btn.fill { background: var(--main); color: var(--on-main); }
+.btn.tonal { background: var(--main-soft); color: var(--main-text); }
+.btn.points { background: var(--orange); color: var(--on-orange); }
+.btn.ghost { background: rgb(255 255 255 / .16); color: #fff; }
+.btn.text { color: var(--main-text); padding: 10px 12px; }
+.head .btn.text { margin-right: -12px; }
+.btn.demo { border: 1.5px dashed var(--ink-soft); color: var(--ink-soft); }
+.btn.wide { width: 100%; }
+.btn:hover:not(:disabled) { filter: brightness(1.07); }
+.btn:active:not(:disabled) { transform: scale(.98); }
+.btn:disabled { background: var(--off); color: var(--ink-soft); }
+
+.greet { display: flex; align-items: flex-end; gap: 14px; padding: 4px 0 0 28px; }
+.greet .mascot { width: 78px; margin-bottom: -8px; overflow: visible; }
+.bubble { min-height: 48px; margin-bottom: 26px; padding: 10px 16px; border-radius: 18px 18px 18px 4px; background: var(--card); font-size: .9375rem; line-height: 1.35; font-weight: 600; text-align: left; }
+.bubble:hover { background: var(--hover); }
+.balance { position: relative; background: var(--hero); color: #fff; border-radius: 28px; padding: 20px; }
+.balance-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.balance + .list { margin-top: 16px; }
+.balance p { font-size: .875rem; }
+.mascot { width: 84px; flex: none; }
+.total { display: flex; align-items: center; gap: 10px; font-size: min(2.75rem, 56px); line-height: 1.27; font-weight: 700; letter-spacing: -.03em; }
+.total .coin { width: 32px; height: 32px; }
+.trace { display: block; width: 100%; margin: 16px 0 12px; }
+.trace { overflow: visible; }
+.trace .node { transform-box: fill-box; transform-origin: center; }
+.trace text { fill: #fff; font-size: 13px; font-weight: 700; text-anchor: middle; }
+.trace text.next { fill: #ffd3a6; }
+.trace text.locked { fill: #c3cdff; font-weight: 600; }
+.goal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; }
+.goal span { color: #ffd3a6; font-weight: 600; }
+.balance .actions { margin-top: 16px; }
+
+.list { background: var(--card); border-radius: 22px; overflow: hidden; }
+.row { width: 100%; text-align: left; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 12px 16px; min-height: 72px; }
+.list > * + * { border-top: 1px solid var(--line); }
+button.row:hover:not(:disabled) { background: var(--hover); }
+button.row:focus-visible { outline-offset: -4px; }
+.row .grow { flex: 1 1 6rem; min-width: 0; overflow-wrap: anywhere; }
+.row .end, .row .stepper { margin-left: auto; }
+.row .grow b { display: block; line-height: 1.35; font-weight: 600; }
+.row .end { text-align: right; font-weight: 700; flex: none; }
+.row .end .muted { display: block; font-weight: 500; }
+.row .go { width: 20px; height: 20px; color: var(--ink-soft); }
+.muted strong { color: var(--ink); }
+.row:disabled .muted strong { color: inherit; }
+button.row.selected, button.row.selected:hover:not(:disabled) { background: var(--main-soft); }
+.row:disabled b, .row:disabled .end { color: var(--ink-soft); }
+.row:disabled .tile { background: var(--off); }
+.row:disabled .art { filter: grayscale(1); opacity: .55; }
+.art { width: 34px; height: 34px; flex: none; }
+.tile { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; flex: none; background: color-mix(in srgb, var(--c) 20%, var(--card)); }
+.tile.on { background: var(--main); color: #fff; }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.tags li { display: flex; align-items: center; gap: 6px; padding: 6px 12px 6px 8px; border-radius: 12px; background: var(--card); font-size: .875rem; line-height: 1.25rem; font-weight: 600; }
+.sheet .tags li { background: var(--bg); }
+.tags .art { width: 22px; height: 22px; }
+.pts { display: inline-flex; align-items: center; gap: 6px; }
+.coin { width: 16px; height: 16px; flex: none; }
+.open { color: var(--open-text); font-weight: 600; }
+.closed { color: var(--red-text); font-weight: 600; }
+
+.stepper { display: flex; align-items: center; margin-right: -12px; }
+.stepper output { min-width: 22px; text-align: center; font-weight: 700; }
+.stepper .icon-btn { color: var(--main-text); }
+.stepper .icon-btn:hover:not(:disabled) { background: none; }
+.stepper .i { width: 34px; height: 34px; padding: 7px; border-radius: 11px; background: var(--main-soft); stroke-width: 2.4; }
+
+.chips { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 0 16px 10px; scrollbar-width: none; }
+.chip { min-height: 48px; padding: 6px 0; flex: none; }
+.chip span { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 16px; border-radius: 18px; background: var(--card); font-size: .875rem; font-weight: 600; }
+.chip .i { width: 18px; height: 18px; }
+.chip[aria-pressed=true] span { background: var(--main); color: var(--on-main); }
+
+.map { display: block; width: 100%; border-radius: 22px; background: var(--map-land); margin-bottom: 16px; }
+.map .road { stroke: var(--map-road); fill: none; stroke-linecap: round; }
+.map .pin { cursor: pointer; }
+.map .pin.out { opacity: 0; visibility: hidden; }
+.map .pin path { fill: var(--main); stroke: #fff; stroke-width: 2; }
+.map .pin.off path { fill: #6b7288; }
+.map .pin text { fill: #fff; font-size: 14px; font-weight: 700; text-anchor: middle; }
+.map .pin:focus-visible { outline: none; }
+.map .pin:focus-visible path { stroke: var(--ink); stroke-width: 3; }
+.maps { --bg: light-dark(#ffffff, #10131f); --hover: light-dark(#f1f3fa, #1b2030); background: var(--bg); }
+.maps .map { width: calc(100% + 32px); margin: 0 -16px; border-radius: 0; }
+.map-box { position: relative; }
+.map-box .chips { position: absolute; inset: auto 0 0; }
+.map-box .chip span { padding: 0 14px; border-radius: 9px; }
+.maps .list { margin: 0 -16px; border-radius: 0; background: none; }
+.no { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--main); color: #fff; font-weight: 700; }
+.no.off { background: #6b7288; }
+.map .label { fill: var(--ink-soft); font-size: 11px; font-weight: 600; }
+
+.note { display: flex; gap: 12px; padding: 14px 16px; border-radius: 18px; background: var(--orange-soft); font-size: .875rem; line-height: 1.35rem; margin-top: 12px; }
+
+.bottom { padding: 14px 16px max(16px, env(safe-area-inset-bottom)); background: var(--card); }
+.bottom .sum { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.bottom .sum strong { font-size: 1.375rem; }
+
+nav { position: absolute; inset: auto 0 0; z-index: 1; display: flex; background: var(--hero); border-radius: 10px 10px 0 0; padding-bottom: env(safe-area-inset-bottom); }
+nav::before { content: ""; position: absolute; inset: 31px 0 auto; height: 3px; background: linear-gradient(90deg, var(--hero-dim) calc(50% - 20px), transparent 0 calc(50% + 20px), var(--hero-dim) 0) 0 0 / 25% 100%; }
+nav button { position: relative; flex: 1 1 0; min-width: 0; padding: 14px 0 12px; font-size: min(.75rem, 15px); line-height: 1.35; font-weight: 600; color: #dbe2ff; display: grid; justify-items: center; gap: 4px; }
+nav button:focus-visible { outline: none; text-decoration: underline 3px; text-underline-offset: 5px; }
+nav .pill { height: 36px; display: grid; place-items: center; }
+nav button:hover, nav [aria-current] { color: #fff; }
+nav .i { fill: currentColor; fill-opacity: .25; }
+nav [aria-current] .i { fill-opacity: .4; stroke-width: 2; }
+nav [aria-current] .pill { color: light-dark(#fff, var(--on-orange)); transform: translateY(-22px); }
+nav.away { transform: translateY(130%); visibility: hidden; }
+.nav-pad { position: absolute; top: -20px; left: 0; width: 25%; transform: translateX(calc(var(--tab) * 100%)); display: grid; justify-content: center; pointer-events: none; }
+.nav-pad svg { width: 100px; height: 60px; }
+
+.scrim { position: absolute; inset: 0; background: rgb(8 12 28 / .55); }
+.sheet { position: absolute; inset: auto 0 0; max-height: 85%; overflow-y: auto; background: var(--card); border-radius: 28px 28px 0 0; padding: 0 20px max(20px, env(safe-area-inset-bottom)); box-shadow: 0 120px 0 var(--card); }
+.sheet::before { content: ""; display: block; width: 32px; height: 4px; border-radius: 2px; background: var(--ink-soft); margin: 14px auto 18px; }
+.sheet h2 { font-size: 1.375rem; line-height: 1.75rem; }
+.sheet dl { margin: 16px 0; display: grid; gap: 12px; }
+.sheet dt { font-size: .8125rem; color: var(--ink-soft); margin-bottom: 4px; }
+.sheet dd { margin: 0; }
+.actions { display: flex; gap: 10px; margin-top: 20px; }
+.actions .btn { flex: 1; padding-inline: 10px; }
+
+.code { display: grid; justify-items: center; gap: 12px; padding: 24px; border-radius: 24px; background: var(--card); text-align: center; }
+.sheet .code { background: var(--bg); padding-top: 36px; }
+.scene { width: 100%; max-width: 270px; overflow: visible; }
+.scene .s-before { opacity: 0; }
+.scene .m-arm.right { transform-origin: 80px 62px; transform: rotate(-70deg); }
+.code + .list { margin-top: 16px; }
+.code .qr { width: 184px; padding: 12px; background: #fff; border-radius: 16px; }
+.code strong { font-size: 1.75rem; line-height: 2.25rem; }
+.win { min-height: calc(100% - 170px); display: grid; justify-items: center; align-content: center; gap: 16px; text-align: center; }
+.win .mascot { width: 160px; }
+.win .coin { width: 40px; height: 40px; }
+
+.snack { pointer-events: none; position: absolute; z-index: 1; left: 16px; right: 16px; bottom: calc(108px + env(safe-area-inset-bottom)); padding: 14px 16px; border-radius: 14px; background: var(--ink); color: var(--bg); font-size: .875rem; }
+.app:has(nav.away) ~ .snack { bottom: max(16px, env(safe-area-inset-bottom)); }
+.snack:empty { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  :root { --glide: cubic-bezier(.22, 1, .36, 1); }
+  nav { transition: transform .45s var(--glide), visibility .45s; }
+  .nav-pad { transition: transform .5s var(--glide); }
+  nav .pill { transition: transform .5s var(--glide), color .15s .08s; }
+  .btn, .icon-btn .i, nav .i { transition: transform .3s var(--glide), background-color .25s, color .25s; }
+  .icon-btn:active:not(:disabled) .i, nav button:active .i { transform: scale(.82); }
+  .switch::after { transition: transform .3s var(--glide); }
+  .row, .tile, .chip span, .progress i, .switch { transition: background-color .25s, color .25s; }
+  .fold { transition: grid-template-rows .4s var(--glide), opacity .25s, visibility .4s; }
+  .map .pin { transition: opacity .25s, visibility .25s; }
+  .greet .mascot { animation: i-rise .95s .1s both; }
+  .greet .mascot g { transform-origin: 50px 109px; }
+  .greet .m-squash { animation: i-land .7s .62s ease-in-out, i-breathe 3.2s 1.32s ease-in-out infinite; }
+  .greet .m-sway { animation: i-sway 6.4s 1.3s ease-in-out infinite; }
+  .greet .m-face { animation: i-look 6.4s 1.3s ease-in-out infinite; }
+  .greet .m-eyes { transform-origin: 50px 43.5px; animation: i-blink 4.1s 1s ease-in-out infinite; }
+  .greet .m-arm { transform-origin: 20px 62px; animation: i-swing 3.2s 1.5s ease-in-out infinite; }
+  .greet .m-arm.right { transform-origin: 80px 62px; animation: i-wave 6.4s 1.4s ease-in-out infinite; }
+  .bubble { transform-origin: 0 100%; transition: background-color .25s; animation: i-bubble .55s .6s var(--glide) both; }
+  @keyframes i-rise {
+    0% { transform: translateY(96px); animation-timing-function: cubic-bezier(.15, .7, .4, 1); }
+    55% { transform: translateY(-9px); animation-timing-function: cubic-bezier(.6, 0, .85, .35); }
+    78%, 100% { transform: none; }
+  }
+  @keyframes i-land { 0%, 100% { transform: none; } 30% { transform: scale(1.09, .9); } 62% { transform: scale(.97, 1.035); } }
+  @keyframes i-bubble { from { opacity: 0; transform: translateY(8px) scale(.7); } }
+  @keyframes i-breathe { 50% { transform: scale(1.03, .97); } }
+  @keyframes i-sway { 0%, 100% { transform: none; } 22% { transform: rotate(-2.5deg); } 46% { transform: rotate(1deg); } 62%, 84% { transform: rotate(4deg); } }
+  @keyframes i-look { 0%, 8%, 48%, 100% { transform: none; } 18%, 34% { transform: translate(-3px, 1px); } 58%, 86% { transform: translate(4px, -1px); } }
+  @keyframes i-blink { 0%, 46%, 54%, 93%, 100% { transform: none; } 50%, 96.5% { transform: scaleY(.12); } }
+  @keyframes i-swing { 50% { transform: rotate(14deg); } }
+  @keyframes i-wave { 0%, 50%, 96%, 100% { transform: none; } 57% { transform: rotate(-34deg); } 64% { transform: rotate(6deg); } 71% { transform: rotate(-32deg); } 78% { transform: rotate(4deg); } 86% { transform: rotate(-24deg); } }
+
+  .scene { --t: 2.55s; --up: cubic-bezier(.15, .7, .4, 1); --down: cubic-bezier(.6, 0, .85, .35); }
+  .scene [style] { --beat: calc(.65s + var(--i) * .4s); }
+  .scene .m-jump, .scene .m-sway, .scene .m-squash, .scene .s-catch, .scene .s-buzz { transform-origin: 50px 109px; }
+  .scene .m-jump { animation: m-jump 1.4s var(--t) both; }
+  .scene .m-squash { animation: m-squash 1.4s var(--t) ease-in-out both, i-breathe 3.2s calc(var(--t) + 1.4s) ease-in-out infinite; }
+  .scene .m-sway { animation: s-lean 2.4s .3s ease-in-out; }
+  .scene .m-shadow { transform-origin: 81px 133px; animation: m-shadow 1.4s var(--t) both; }
+  .scene .m-arm { transform-origin: 20px 62px; animation: s-balance 2.4s .3s ease-in-out both, i-swing 3.2s 4s ease-in-out infinite; }
+  .scene .m-arm.right { animation: s-type 3.6s .35s ease-in-out both; }
+  .scene:is(.saldo, .sembako) .m-arm.right { animation-name: s-throw; }
+  .scene .s-before { animation: s-hide .01s calc(var(--t) + .1s) both; }
+  .scene .s-after { animation: s-show .01s calc(var(--t) + .1s) both; }
+  .s-bar { transform-box: fill-box; transform-origin: 50% 100%; animation: s-grow .35s var(--beat) var(--glide) both; }
+  .s-key { transform-box: fill-box; transform-origin: center; animation: s-press .32s calc(var(--beat) - .06s) ease-in-out; }
+  .s-wire { stroke-dasharray: 100; animation: s-draw .3s 2.2s ease-in-out both; }
+  .s-glow { animation: s-light .5s 2.48s linear both; }
+  .s-wave path { animation: s-ping .7s 2.45s ease-out both; }
+  .s-wave path + path { animation-delay: 2.6s; }
+  .s-done { transform-box: fill-box; transform-origin: center; animation: s-pop .5s 2.4s var(--glide) both; }
+  .scene .s-buzz { transform-origin: 162px 82px; animation: s-buzz .5s 2.45s linear; }
+  .s-fly { animation: s-fly-x .62s var(--beat) linear both; }
+  .s-fly > g { animation: s-fly-y .62s var(--beat) both; }
+  .scene .s-catch { transform-origin: 181px 131px; animation: s-catch .4s 1.2s ease-in-out 3; }
+  @keyframes s-lean { 0%, 100% { transform: none; } 14%, 84% { transform: rotate(4deg); } }
+  @keyframes s-balance { 0%, 84% { transform: rotate(-55deg); } 40% { transform: rotate(-40deg); } }
+  @keyframes s-type {
+    0% { transform: rotate(-45deg); }
+    8% { transform: rotate(-17deg); } 13.5% { transform: translateX(-3px) rotate(-24deg); }
+    19.5% { transform: rotate(1deg); } 25% { transform: translateX(-3px) rotate(-6deg); }
+    30.5% { transform: rotate(18deg); } 36% { transform: translateX(-2px) rotate(-4deg); }
+    41.5% { transform: translateX(9px) rotate(1deg); } 50% { transform: rotate(-12deg); }
+    64% { transform: rotate(32deg); } 74% { transform: rotate(-92deg); } 85% { transform: rotate(-58deg); } 93% { transform: rotate(-74deg); }
+  }
+  @keyframes s-throw {
+    0% { transform: rotate(22deg); } 9% { transform: rotate(-72deg); }
+    14% { transform: rotate(16deg); } 20% { transform: rotate(-72deg); }
+    25% { transform: rotate(16deg); } 31% { transform: rotate(-72deg); }
+    45% { transform: rotate(-8deg); } 64% { transform: rotate(32deg); }
+    74% { transform: rotate(-92deg); } 85% { transform: rotate(-58deg); } 93% { transform: rotate(-74deg); }
+  }
+  @keyframes s-hide { from { opacity: 1; } }
+  @keyframes s-show { from { opacity: 0; } }
+  @keyframes s-grow { from { opacity: 0; transform: scaleY(.1); } }
+  @keyframes s-press { 45% { fill: #ff9f43; transform: scale(.75); } }
+  @keyframes s-draw { from { stroke-dashoffset: 100; } }
+  @keyframes s-light { 0% { opacity: 0; } 25% { opacity: .8; } 40% { opacity: .15; } }
+  @keyframes s-ping { from { opacity: 0; transform: translateY(8px); } }
+  @keyframes s-pop { from { opacity: 0; transform: scale(.3); } }
+  @keyframes s-buzz { 15%, 45%, 75% { transform: rotate(-3.5deg); } 30%, 60%, 90% { transform: rotate(3.5deg); } }
+  @keyframes s-fly-x { from { transform: translateX(calc(-62px * var(--u, 1))); } }
+  @keyframes s-fly-y {
+    0% { opacity: 0; transform: translateY(calc(-26px * var(--u, 1))); animation-timing-function: cubic-bezier(.2, .6, .5, 1); }
+    12% { opacity: 1; }
+    48% { transform: translateY(var(--peak, -92px)); animation-timing-function: cubic-bezier(.5, 0, .85, .5); }
+  }
+  @keyframes s-catch { 35% { transform: scale(1.05, .93); } 70% { transform: scale(.985, 1.02); } }
+
+  .cheer { --up: cubic-bezier(.15, .7, .4, 1); --down: cubic-bezier(.6, 0, .85, .35); }
+  .cheer .mascot { overflow: visible; }
+  .cheer .mascot g, .cheer .m-shadow { transform-origin: 50px 109px; }
+  .cheer .m-jump { animation: m-jump 1.6s .25s both; }
+  .cheer .m-squash { animation: m-squash 1.6s .25s ease-in-out both, m-breathe 1.9s 1.85s ease-in-out 2; }
+  .cheer .m-sway { animation: m-sway 3.8s 1.85s ease-in-out; }
+  .cheer .m-shadow { animation: m-shadow 1.6s .25s both; }
+  .cheer .m-face { animation: m-face 1.6s .31s ease-in-out both; }
+  .cheer .m-arm { --side: 1; transform-origin: 20px 62px; animation: m-arm 1.6s .33s ease-in-out both, m-wave .95s 1.93s ease-in-out 4; }
+  .cheer .m-arm.right { --side: -1; transform-origin: 80px 62px; animation-delay: .37s, 2.05s; }
+  @keyframes m-jump {
+    0%, 16% { transform: none; animation-timing-function: var(--up); }
+    36% { transform: translateY(-36px); animation-timing-function: var(--down); }
+    54% { transform: none; animation-timing-function: var(--up); }
+    67% { transform: translateY(-9px); animation-timing-function: var(--down); }
+    79%, 100% { transform: none; }
+  }
+  @keyframes m-squash {
+    0%, 100% { transform: none; }
+    14% { transform: scale(1.14, .82); }
+    24% { transform: scale(.9, 1.13); }
+    37% { transform: scale(1.01, .99); }
+    51% { transform: scale(.94, 1.08); }
+    59% { transform: scale(1.13, .85); }
+    70% { transform: scale(.97, 1.04); }
+    82% { transform: scale(1.04, .96); }
+    91% { transform: scale(.99, 1.01); }
+  }
+  @keyframes m-shadow {
+    0%, 16%, 54%, 79%, 100% { transform: none; }
+    36% { transform: scaleX(.55); }
+    67% { transform: scaleX(.86); }
+  }
+  @keyframes m-face {
+    0%, 100% { transform: none; }
+    14% { transform: translateY(5px); }
+    30% { transform: translateY(-5px); }
+    59% { transform: translateY(5px); }
+    74% { transform: translateY(-1px); }
+  }
+  @keyframes m-arm {
+    0%, 100% { transform: none; }
+    14% { transform: rotate(calc(var(--side) * -75deg)); }
+    32% { transform: rotate(calc(var(--side) * 20deg)); }
+    46% { transform: rotate(calc(var(--side) * 6deg)); }
+    60% { transform: rotate(calc(var(--side) * -48deg)); }
+    75% { transform: rotate(calc(var(--side) * 12deg)); }
+    88% { transform: rotate(calc(var(--side) * -5deg)); }
+  }
+  @keyframes m-breathe { 50% { transform: scale(1.025, .975); } }
+  @keyframes m-sway { 25% { transform: rotate(3deg); } 75% { transform: rotate(-3deg); } }
+  @keyframes m-wave { 50% { transform: rotate(calc(var(--side) * -22deg)); } }
+
+  @supports (animation-timeline: scroll()) {
+    .bar::before { height: calc(var(--safe) + 52px); opacity: 0; animation: bar-glass linear both; animation-timeline: scroll(); animation-range: 8px 40px; }
+    .bar > .icon-btn { animation: bar-lift linear both; animation-timeline: scroll(); animation-range: 0 56px; }
+    .title > div { animation: title-shrink linear both; animation-timeline: scroll(); animation-range: 0 56px; }
+    .brand p { animation: brand-out linear both; animation-timeline: scroll(); animation-range: 0 28px; }
+    .brand h1 { animation: brand-rise linear both; animation-timeline: scroll(); animation-range: 0 56px; }
+  }
+  @keyframes bar-glass { to { opacity: 1; } }
+  @keyframes bar-lift { to { translate: 0 -5px; } }
+  @keyframes title-shrink { to { transform: scale(.78); } }
+  @keyframes brand-out { to { opacity: 0; } }
+  @keyframes brand-rise { to { transform: translateY(-.5625rem); } }
+}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="app" id="app"><div id="pages"></div><nav id="nav" aria-label="Menu utama"></nav></div>
+  <div id="overlay"></div>
+  <div class="snack" id="snack" role="status"></div>
+</div>
+
+<script>
+// Semua data di bawah ini contoh: nama, alamat, jarak, dan nilai poin.
+const ITEMS = [
+  { id: 'hp', name: 'HP & tablet', icon: 'phone', color: '#5b7cff', points: 150 },
+  { id: 'laptop', name: 'Laptop & PC', icon: 'laptop', color: '#d59bff', points: 400 },
+  { id: 'baterai', name: 'Baterai & power bank', icon: 'battery', color: '#2bb7a3', points: 40 },
+  { id: 'kabel', name: 'Kabel & charger', icon: 'plug', color: '#ffa94d', points: 25 },
+  { id: 'dapur', name: 'Alat rumah tangga', info: 'Rice cooker, kipas, setrika', icon: 'fan', color: '#ff9ec4', points: 120 },
+  { id: 'layar', name: 'Layar & printer', info: 'TV, monitor, printer', icon: 'tv', color: '#f2b705', points: 300 },
+];
+const BANKS = [
+  { id: 1, name: 'Bank Sampah Melati', km: 0.4, open: true, hours: 'Buka sampai 16.00', address: 'Jl. Melati No. 12, sebelah balai RW', accepts: ['hp', 'laptop', 'baterai', 'kabel', 'dapur'], pickup: false, x: 226, y: 112 },
+  { id: 2, name: 'Kotak Setor Kenanga', km: 0.9, open: true, hours: 'Buka 24 jam', address: 'Jl. Kenanga No. 3, lobi kantor kelurahan', accepts: ['hp', 'baterai', 'kabel'], pickup: false, x: 92, y: 92 },
+  { id: 3, name: 'Bank Sampah Induk Cempaka', km: 1.8, open: true, hours: 'Buka sampai 17.00', address: 'Jl. Cempaka Raya No. 45', accepts: ITEMS.map(i => i.id), pickup: true, x: 306, y: 196 },
+  { id: 4, name: 'Bank Sampah Dahlia', km: 2.6, open: false, hours: 'Tutup, buka besok 08.00', address: 'Jl. Dahlia Gang 2 No. 7', accepts: ['hp', 'laptop', 'baterai', 'kabel', 'layar'], pickup: true, x: 66, y: 214 },
+];
+const REWARDS = [
+  { id: 'pulsa', name: 'Pulsa Rp10.000', icon: 'phone', color: '#5b7cff', cost: 500, info: 'Semua operator' },
+  { id: 'listrik', name: 'Token listrik Rp20.000', icon: 'plug', color: '#ffa94d', cost: 1000, info: 'Untuk meteran prabayar' },
+  { id: 'saldo', name: 'Saldo e-wallet Rp50.000', icon: 'wallet', color: '#d59bff', cost: 2000, info: 'Masuk ke nomor HP terdaftar' },
+  { id: 'sembako', name: 'Paket sembako', icon: 'basket', color: '#ff9ec4', cost: 2500, info: 'Ambil di bank sampah' },
+];
+const FILTERS = {
+  buka: ['Buka sekarang', b => b.open],
+  baterai: ['Terima baterai', b => b.accepts.includes('baterai')],
+  besar: ['Terima TV & monitor', b => b.accepts.includes('layar')],
+  jemput: ['Bisa dijemput', b => b.pickup],
+};
+// Satu pertanyaan per hari, mulai dari Minggu.
+const QUESTIONS = [
+  'Ada HP lama yang nganggur di laci?',
+  'Mau setor apa hari ini?',
+  'Kabel rusak di rumah masih disimpan?',
+  'Baterai bekasnya sudah dikumpulkan?',
+  'Charger mana yang sudah nggak kepakai?',
+  'Ada kipas atau setrika yang rusak?',
+  'Beres-beres rumah, nemu elektronik rusak?',
+];
+const TABS = [['beranda', 'Beranda', 'home'], ['lokasi', 'Lokasi', 'pin'], ['tukar', 'Tukar poin', 'gift'], ['riwayat', 'Riwayat', 'clock']];
+const ICONS = {
+  home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
+  pin: '<path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>',
+  gift: '<path d="M4 12h16v8H4zM3 8h18v4H3zM12 8v12M12 8c-6 0-5-5-2.500-5S12 8 12 8s0-5 2.500-5S18 8 12 8z"/>',
+  clock: '<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2" fill="none"/>',
+  phone: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
+  plug: '<path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/>',
+  wallet: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M15 11h6v4h-6a2 2 0 0 1 0-4z"/>',
+  basket: '<path d="M3 10h18l-2 10H5zM8 10l3-6M16 10l-3-6"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4.500 20a7.500 7.500 0 0 1 15 0"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 7l8 6 8-6"/>',
+  bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',
+  logout: '<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>',
+  minus: '<path d="M5 12h14"/>',
+  next: '<path d="M9 5l7 7-7 7"/>',
+  back: '<path d="M20 12H4M11 5l-7 7 7 7"/>',
+  check: '<path d="M5 12.500l4.500 4.500L19 7.500"/>',
+  theme: '<circle cx="12" cy="12" r="8.500"/><path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor"/>',
+  info: '<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5M12 8v.01"/>',
+};
+
+// Ilustrasi berwarna untuk barang, hadiah, dan lokasi. ICONS di atas hanya untuk tombol dan navigasi.
+const ART = {
+  phone: '<rect x="12" y="3" width="24" height="42" rx="6" fill="#3557f0"/><rect x="15" y="8" width="18" height="29" rx="2.5" fill="#e6ebff"/><path d="M25.500 14L18.500 24h4.500l-1 7.500 7.500-10.500h-4.500z" fill="#ff9f43"/><rect x="20.5" y="40" width="7" height="2" rx="1" fill="#9db2ff"/>',
+  laptop: '<rect x="8" y="8" width="32" height="25" rx="4" fill="#3557f0"/><rect x="11.5" y="11.5" width="25" height="18" rx="2" fill="#e6ebff"/><rect x="15" y="15.5" width="11" height="3.5" rx="1.75" fill="#ff9f43"/><rect x="15" y="21.5" width="17" height="3.5" rx="1.75" fill="#9db2ff"/><path d="M3 33h42v2a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6z" fill="#9db2ff"/><rect x="19" y="33" width="10" height="3" rx="1.5" fill="#3557f0"/>',
+  battery: '<rect x="18" y="3" width="12" height="7" rx="2.5" fill="#ffd3a6"/><rect x="11" y="8" width="26" height="37" rx="6" fill="#ff9f43"/><path d="M11 31h26v8a6 6 0 0 1-6 6H17a6 6 0 0 1-6-6z" fill="#ffd3a6"/><path d="M26 14L17.500 27H23l-1.500 9.500L30.500 23H25z" fill="#3557f0"/>',
+  plug: '<rect x="16" y="4" width="4.5" height="13" rx="2" fill="#9db2ff"/><rect x="27.5" y="4" width="4.5" height="13" rx="2" fill="#9db2ff"/><path d="M24 32v4c0 5 3 7 7 7h9" fill="none" stroke="#ff9f43" stroke-width="4" stroke-linecap="round"/><rect x="10" y="14" width="28" height="20" rx="7" fill="#3557f0"/><circle cx="24" cy="24" r="4" fill="#ff9f43"/><circle cx="24" cy="24" r="1.6" fill="#ffd3a6"/>',
+  fan: '<rect x="21.5" y="32" width="5" height="9" rx="1" fill="#3557f0"/><rect x="12" y="39" width="24" height="6" rx="3" fill="#3557f0"/><circle cx="24" cy="19" r="16" fill="#9db2ff"/><circle cx="24" cy="19" r="12.5" fill="#e6ebff"/><path d="M24 19c-4-5-2-11 2-10.500 4 .5 3 7-2 10.500z" fill="#ff9f43"/><path d="M24 19c-4-5-2-11 2-10.500 4 .5 3 7-2 10.500z" fill="#ff9f43" transform="rotate(120 24 19)"/><path d="M24 19c-4-5-2-11 2-10.500 4 .5 3 7-2 10.500z" fill="#ff9f43" transform="rotate(240 24 19)"/><circle cx="24" cy="19" r="3" fill="#3557f0"/>',
+  tv: '<rect x="20" y="34" width="8" height="7" rx="1" fill="#9db2ff"/><rect x="13" y="40" width="22" height="4.5" rx="2.25" fill="#3557f0"/><rect x="4" y="6" width="40" height="30" rx="5" fill="#3557f0"/><rect x="8" y="10" width="32" height="22" rx="2.5" fill="#e6ebff"/><circle cx="32" cy="16.5" r="3.2" fill="#ff9f43"/><path d="M8 29l8.500-9 7 7 4-4 12.500 8.500a2.500 2.500 0 0 1-2 .5H10.500A2.500 2.500 0 0 1 8 29z" fill="#9db2ff"/>',
+  wallet: '<rect x="11" y="6" width="27" height="18" rx="3.5" fill="#ff9f43" transform="rotate(-7 24 15)"/><rect x="12" y="10" width="26" height="3.5" rx="0" fill="#ffd3a6" transform="rotate(-7 24 15)"/><rect x="4" y="14" width="40" height="29" rx="6" fill="#3557f0"/><path d="M44 23H33.500a5.500 5.500 0 0 0 0 11H44z" fill="#9db2ff"/><circle cx="34" cy="28.5" r="2.4" fill="#fff"/>',
+  basket: '<rect x="12" y="5" width="11" height="18" rx="2.5" fill="#ffd3a6"/><rect x="12" y="10" width="11" height="5" rx="0" fill="#ff9f43"/><circle cx="31" cy="14" r="7" fill="#ff9f43"/><path d="M31 8c0-3 2-5 5-5 0 3-2 5-5 5z" fill="#9db2ff"/><path d="M6 22h36l-3.500 18a5 5 0 0 1-5 4H14.500a5 5 0 0 1-5-4z" fill="#3557f0"/><rect x="3" y="18" width="42" height="7" rx="3.5" fill="#9db2ff"/><rect x="15.5" y="29" width="3" height="10" rx="1.5" fill="#9db2ff"/><rect x="22.5" y="29" width="3" height="10" rx="1.5" fill="#9db2ff"/><rect x="29.5" y="29" width="3" height="10" rx="1.5" fill="#9db2ff"/>',
+  gift: '<path d="M24 14C20 3 10 3 10.500 8.500 11 13 18 14 24 14zM24 14c4-11 14-11 13.500-5.500C37 13 30 14 24 14z" fill="none" stroke="#ff9f43" stroke-width="3.500" stroke-linejoin="round"/><rect x="7" y="20" width="34" height="25" rx="4" fill="#3557f0"/><rect x="4" y="13" width="40" height="11" rx="3.5" fill="#5b7cff"/><rect x="20.5" y="13" width="7" height="32" rx="0" fill="#ff9f43"/>',
+  box: '<path d="M24 4l19 9.500L24 23 5 13.500z" fill="#ffd3a6"/><path d="M5 13.500L24 23v22L7 36.500a3.500 3.500 0 0 1-2-3z" fill="#ff9f43"/><path d="M43 13.500L24 23v22l17-8.500a3.500 3.500 0 0 0 2-3z" fill="#ee8427"/><path d="M14 9l19 9.500v7l4.500-2.300v-7L18.500 6.800z" fill="#3557f0"/>',
+  pin: '<ellipse cx="24" cy="43" rx="10" ry="3" fill="#9db2ff"/><path d="M24 43s16-12.500 16-25a16 16 0 0 0-32 0c0 12.500 16 25 16 25z" fill="#3557f0"/><circle cx="24" cy="18" r="10" fill="#fff"/><path d="M25.500 10.500L18.500 20H23l-1 6 7.500-9.500H25z" fill="#ff9f43"/>',
+};
+
+const state = {
+  tab: 'beranda', step: 0, filter: null, cart: {}, bank: null, deposit: null, sheet: null, points: 1240,
+  user: { name: 'Sari', phone: '0812-0000-0000', email: 'sari@example.com' }, notify: true,
+  history: [
+    { title: 'Bank Sampah Melati', detail: '1 HP & tablet · 4 Kabel & charger', points: 250, items: 5, when: '14 Des' },
+    { title: 'Pulsa Rp10.000', detail: 'Penukaran poin', points: -500, when: '2 Des' },
+    { title: 'Bank Sampah Induk Cempaka', detail: '1 Laptop & PC', points: 400, items: 1, when: '21 Nov' },
+  ],
+};
+
+// Akun contoh untuk siapa pun yang masuk. Kata sandi tidak dicek dan tidak disimpan.
+const account = () => ({ user: state.user, points: state.points, notify: state.notify, history: state.history });
+const DEMO = structuredClone(account());
+const session = { // penyimpanan bisa diblokir browser; aplikasi tetap jalan tanpanya
+  load() { try { return JSON.parse(sessionStorage.getItem('reloop')); } catch { return null; } },
+  save(data) { try { data ? sessionStorage.setItem('reloop', JSON.stringify(data)) : sessionStorage.removeItem('reloop'); } catch {} },
+};
+Object.assign(state, session.load() || { tab: 'masuk' });
+
+const $ = id => document.getElementById(id);
+const esc = text => text.replace(/[&<>"]/g, c => `&#${c.charCodeAt()};`);
+const fmt = n => n.toLocaleString('id-ID');
+const km = n => `${fmt(n)} km`;
+const icon = name => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
+const art = name => `<svg class="art" viewBox="0 0 48 48" aria-hidden="true">${ART[name]}</svg>`;
+const tile = (name, color) => `<span class="tile" style="--c:${color}">${art(name)}</span>`;
+const coin = '<svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#ff9f43"/><circle cx="12" cy="12" r="9.500" fill="none" stroke="#ffd3a6" stroke-width="1.500"/><path d="M13.500 4.500L7 13h4.500l-1 6.500L17 11h-4.500z" fill="#331a00"/></svg>';
+const pts = n => `<span class="pts num">${coin}${n}</span>`;
+const avatar = () => state.user.photo ? `<img class="avatar" src="${state.user.photo}" alt="">` : `<svg class="avatar" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="#9db2ff"/>
+  <path d="M6 37a16 12 0 0 1 32 0 22 22 0 0 1-32 0z" fill="#1f45e0"/><path d="M18 24h8v5a4 4 0 0 1-8 0z" fill="#e09a63"/>
+  <path d="M12.500 18a9.500 10 0 0 1 19 0v3h-19z" fill="#26203a"/><rect x="14" y="11" width="16" height="17" rx="8" fill="#f6b983"/>
+  <path d="M13 18c0-8 5-10 9-10s9 2 9 10c-3-1-5-3-6-5-2 3-7 5-12 5z" fill="#26203a"/>
+  <path d="M18.700 19.500v1M25.300 19.500v1M19.500 23.500q2.500 2 5 0" fill="none" stroke="#26203a" stroke-width="1.500" stroke-linecap="round"/></svg>`;
+const FACES = {
+  calm: '<path class="m-eyes" d="M38 41v5M62 41v5"/><path d="M43 56q7 6 14 0"/>',
+  happy: '<path class="m-eyes" d="M33 45q5-8 10 0M57 45q5-8 10 0"/><path d="M41 55q9 11 18 0"/>',
+};
+const face = (mood, extra = '') => `<g class="m-face ${extra}" fill="none" stroke="#331a00" stroke-width="4.500" stroke-linecap="round">${FACES[mood]}</g>`;
+const figure = (faces, left, right) => `<g class="m-jump"><g class="m-sway"><g class="m-squash">
+    <g fill="none" stroke="#ffd3a6" stroke-width="6" stroke-linecap="round"><path class="m-arm" d="${left}"/><path class="m-arm right" d="${right}"/></g>
+    <rect x="38" y="4" width="24" height="14" rx="4" fill="#ffd3a6"/><rect x="18" y="14" width="64" height="94" rx="14" fill="#ff9f43"/>
+    <path d="M18 74h64v20a14 14 0 0 1-14 14H32a14 14 0 0 1-14-14z" fill="#ffd3a6"/><path d="M53 79L42 93h7l-2 10 11-14h-7z" fill="#331a00"/>
+    ${faces}
+  </g></g></g>`;
+const mascot = happy => `<svg class="mascot" viewBox="0 0 100 112" aria-hidden="true">
+  ${happy ? '<ellipse class="m-shadow" cx="50" cy="112" rx="32" ry="3" fill="currentColor" opacity=".14"/>' : ''}
+  ${happy ? figure(face('happy'), 'M20 62Q8 58 6 41', 'M80 62Q92 58 94 41') : figure(face('calm'), 'M20 62Q9 63 7 74', 'M80 62Q92 61 94 50')}</svg>`;
+
+// Adegan penukaran, satu untuk tiap hadiah. Keadaan tanpa animasi adalah akhir cerita.
+const step = i => `style="--i:${i}"`;
+const SCENES = {
+  pulsa: ['Maskot mengisi pulsa di HP', () => `<g class="s-buzz"><rect x="134" y="32" width="56" height="99" rx="11" fill="#3557f0"/><rect x="140" y="41" width="44" height="77" rx="4" fill="#e6ebff"/><rect x="155" y="123" width="14" height="3" rx="1.500" fill="#9db2ff"/>
+      ${[12, 22, 32, 42].map((h, i) => `<rect class="s-bar" ${step(i)} x="${146 + i * 8.5}" y="${108 - h}" width="6.500" height="${h}" rx="2" fill="#ff9f43"/>`).join('')}</g>
+    <g class="s-wave" fill="none" stroke="#ff9f43" stroke-width="4" stroke-linecap="round"><path d="M150 22a16 16 0 0 1 24 0"/><path d="M141 13a28 28 0 0 1 42 0"/></g>
+    <g class="s-done"><circle cx="190" cy="40" r="12" fill="#1f45e0"/><path d="M184.500 40l4 4 7-7.500" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>`],
+  listrik: ['Maskot mengisi token di meteran rumah sampai lampunya menyala', () => `<rect x="121" y="42" width="112" height="90" fill="#e6ebff"/><path d="M112 46L177 6l65 40z" fill="#3557f0" stroke="#3557f0" stroke-width="5" stroke-linejoin="round"/>
+    <path class="s-wire" d="M170 104h12V96" pathLength="100" fill="none" stroke="#ff9f43" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle class="s-glow" cx="203" cy="79" r="31" fill="#ffd97a" opacity=".45"/><rect x="182" y="60" width="42" height="38" rx="5" fill="#3557f0"/><rect x="186" y="64" width="34" height="30" rx="2" fill="#7f8ab5"/><rect class="s-glow" x="186" y="64" width="34" height="30" rx="2" fill="#ffd97a"/><path d="M203 64v30M186 79h34" stroke="#3557f0" stroke-width="3"/>
+    <rect x="128" y="56" width="42" height="60" rx="6" fill="#fff" stroke="#9db2ff" stroke-width="2.500"/><rect x="133" y="61" width="32" height="15" rx="2.500" fill="#18204a"/>
+    ${[0, 1, 2, 3].map(i => `<rect class="s-bar" ${step(i)} x="${136.5 + i * 6.8}" y="64" width="4.500" height="9" rx="1" fill="#ff9f43"/>`).join('')}
+    ${[84, 94, 104].flatMap((y, row) => [139, 149, 159].map((x, col) => { const i = [[0], [1, 3], [2]][row][col]; return `<circle class="${i === undefined ? '' : 's-key'}" ${step(i ?? 0)} cx="${x}" cy="${y}" r="3.500" fill="#9db2ff"/>`; })).join('')}`],
+  saldo: ['Maskot memasukkan koin ke dompet', () => `${[0, 1, 2].map(i => `<g class="s-fly" ${step(i)}><g><circle cx="182" cy="92" r="12" fill="#ff9f43"/><circle cx="182" cy="92" r="8.500" fill="none" stroke="#ffd3a6" stroke-width="2"/><path d="M183.500 85.500l-5 7h3.500l-1 6 5-7.500h-3.500z" fill="#331a00"/></g></g>`).join('')}
+    <g class="s-catch"><g transform="translate(138 54) scale(1.800)">${ART.wallet}</g></g>`],
+  sembako: ['Maskot memasukkan belanjaan ke keranjang', () => `<g transform="translate(138 52) scale(1.800)" style="--u:.555;--peak:-34px">
+      ${['<rect x="7" y="4" width="12" height="20" rx="2.500" fill="#ffd3a6"/><rect x="7" y="10" width="12" height="6" fill="#ff9f43"/>', '<rect x="23" y="2" width="4" height="5" rx="1" fill="#1f45e0"/><path d="M22 7h6l1.500 4v13h-9V11z" fill="#ffd97a"/><rect x="20.500" y="14" width="9" height="5" fill="#fff"/>', '<circle cx="37" cy="15" r="6.500" fill="#ff9f43"/><path d="M37 9c0-3 2-5 5-5 0 3-2 5-5 5z" fill="#2bb7a3"/>'].map((item, i) => `<g class="s-fly" ${step(i)}><g>${item}</g></g>`).join('')}</g>
+    <g class="s-catch"><g transform="translate(138 52) scale(1.800)"><path d="M6 22h36l-3.500 18a5 5 0 0 1-5 4H14.500a5 5 0 0 1-5-4z" fill="#3557f0"/><rect x="3" y="18" width="42" height="7" rx="3.500" fill="#9db2ff"/><path d="M17 30.500v7M24 30.500v7M31 30.500v7" stroke="#9db2ff" stroke-width="3" stroke-linecap="round"/></g></g>`],
+};
+const scene = id => `<svg class="scene ${id}" viewBox="26 -8 220 144" role="img" aria-label="${SCENES[id][0]}">
+  <ellipse class="m-shadow" cx="81" cy="133" rx="30" ry="3" fill="currentColor" opacity=".14"/>${SCENES[id][1]()}
+  <g transform="translate(34 29) scale(.950)">${figure(face('calm', 's-before') + face('happy', 's-after'), 'M20 62Q8 58 6 41', 'M80 62Q97 71 112 67')}</g></svg>`;
+const tags = (items, label = i => i.name) => `<ul class="tags">${items.map(i => `<li>${art(i.icon)}${label(i)}</li>`).join('')}</ul>`;
+const chosen = cart => ITEMS.filter(i => cart[i.id]);
+const estimate = cart => chosen(cart).reduce((sum, i) => sum + i.points * cart[i.id], 0);
+const rejected = (bank, cart) => chosen(cart).filter(i => !bank.accepts.includes(i.id));
+const describe = cart => chosen(cart).map(i => `${cart[i.id]}\u00a0${i.name}`).join(' · ');
+
+const nextReward = points => REWARDS.find(r => r.cost > points);
+// Seberapa dekat ke hadiah berikutnya (0 sampai 1), dihitung dari hadiah sebelumnya.
+function rewardPart(points) {
+  const i = REWARDS.findIndex(r => r.cost > points);
+  if (i < 0) return 1;
+  const from = i ? REWARDS[i - 1].cost : 0;
+  return (points - from) / (REWARDS[i].cost - from);
+}
+
+const bar = (title, back, home) => `<header class="bar ${back ? 'flow' : ''}">
+  ${back ? `<button class="icon-btn" data-act="back" data-k="back" aria-label="Kembali">${icon('back')}</button>` : ''}
+  <div class="title"><div>${home ? `<button class="me" data-act="tab" data-id="profil" data-k="me" aria-label="Buka profil">${avatar()}</button>` : ''}<div class="brand"><p>${state.step ? `Langkah ${state.step} dari 3` : 'reLoop'}</p><h1 tabindex="-1">${title}</h1></div></div></div>
+  <button class="icon-btn" data-act="theme" data-k="theme" aria-label="Ganti tema terang atau gelap">${icon('theme')}</button>
+</header>${state.step ? `<div class="progress" aria-hidden="true">${[1, 2, 3].map(n => `<i class="${n <= state.step ? 'on' : ''}"></i>`).join('')}</div>` : ''}`;
+
+const bankStatus = b => `<span class="${b.open ? 'open' : 'closed'}">${b.hours}</span>`;
+const bankInfo = b => `<strong class="num">${km(b.km)}</strong> · ${bankStatus(b)}`;
+const bankRow = b => `<li><button class="row" data-act="bank" data-id="${b.id}" data-k="bank${b.id}">
+  ${tile('pin', '#5b7cff')}<span class="grow"><b>${b.name}</b><span class="muted">${bankInfo(b)}</span></span>
+  ${icon('next').replace('class="i"', 'class="i go"')}</button></li>`;
+const mapRow = show => b => `<li class="fold ${show(b) ? '' : 'out'}"><div><button class="row" data-act="bank" data-id="${b.id}" data-k="bank${b.id}">
+  <span class="no ${b.open ? '' : 'off'}">${b.id}</span><span class="grow"><b>${b.name}</b><span class="muted">${bankStatus(b)}</span></span>
+  <span class="end num">${km(b.km)}</span></button></div></li>`;
+const historyRow = h => {
+  const body = `${h.bank || h.points > 0 ? tile('box', '#5b7cff') : tile('gift', '#ffa94d')}<span class="grow"><b>${h.title}</b><span class="muted">${h.detail}${h.pending ? '<br>Menunggu dicek petugas' : ''}</span></span>
+    <span class="end">${pts((h.pending ? '' : h.points > 0 ? '+' : '−') + fmt(Math.abs(h.points)))}<span class="muted">${h.when}</span></span>`;
+  return `<li>${h.pending ? `<button class="row" data-act="resume" data-id="${h.code}" data-k="${h.code}">${body}</button>` : `<div class="row">${body}</div>`}</li>`;
+};
+
+function trace() {
+  const next = nextReward(state.points);
+  const badge = (x, fill, glyph) => `<circle cx="${x + 21}" cy="9" r="10" fill="${fill}" stroke="var(--hero)" stroke-width="3"/>${glyph}`;
+  return `<svg class="trace" viewBox="0 0 340 82" role="img" aria-label="${REWARDS.map(r => `${r.name}, ${fmt(r.cost)} poin, ${state.points >= r.cost ? 'terbuka' : 'terkunci'}`).join('; ')}">
+    ${REWARDS.map((r, i) => {
+      const x = 28 + i * 94, got = state.points >= r.cost;
+      const wire = i ? `<path d="M${x - 64} 32h34" stroke="var(${got ? '--orange' : '--hero-dim'})" stroke-width="5" stroke-linecap="round"/>` : '';
+      const picture = `<svg x="${x - 17}" y="15" width="34" height="34" viewBox="0 0 48 48">${ART[r.icon]}</svg>`;
+      const node = got ? `<rect x="${x - 24}" y="8" width="48" height="48" rx="15" fill="#fff"/>${picture}
+          ${badge(x, 'var(--orange)', `<path d="M${x + 16.5} 9l3.200 3.200 5.800-6.200" fill="none" stroke="var(--on-orange)" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"/>`)}`
+        : r === next ? `<rect x="${x - 19}" y="13" width="38" height="38" rx="11" fill="#fff"/><svg x="${x - 14}" y="18" width="28" height="28" viewBox="0 0 48 48">${ART[r.icon]}</svg>
+          ${['var(--hero-dim)" stroke-dasharray="none', `var(--orange)" class="lit" pathLength="100" stroke-dasharray="${rewardPart(state.points) * 100} 200`].map(stroke => `<path d="M${x} 8h9a15 15 0 0 1 15 15v18a15 15 0 0 1-15 15h-18a15 15 0 0 1-15-15v-18a15 15 0 0 1 15-15z" fill="none" stroke-width="5" stroke-linecap="round" stroke="${stroke}"/>`).join('')}`
+        : `<rect x="${x - 24}" y="8" width="48" height="48" rx="15" fill="#fff" fill-opacity=".16"/><g opacity=".6" style="filter:grayscale(1) brightness(1.9)">${picture}</g>
+          ${badge(x, 'var(--hero-dim)', `<path d="M${x + 18.5} 8.500V6.500a2.500 2.500 0 0 1 5 0v2" fill="none" stroke="#fff" stroke-width="1.600"/><rect x="${x + 16.5}" y="8" width="9" height="6.500" rx="1.700" fill="#fff"/>`)}`;
+      return `${wire}<g class="node" data-cost="${r.cost}">${node}</g><text x="${x}" y="77" class="${r === next ? 'next' : got ? '' : 'locked'}">${fmt(r.cost)}</text>`;
+    }).join('')}</svg>`;
+}
+
+function beranda() {
+  const next = nextReward(state.points);
+  return `<main>${bar(`Halo, ${esc(state.user.name.split(' ')[0])}`, false, true)}
+    <div class="greet">${mascot(false)}<button class="bubble" data-act="start" data-k="ask">${QUESTIONS[new Date().getDay()]}</button></div>
+    <section class="balance">
+      <p>Poin kamu</p><div class="total num" data-points>${fmt(state.points)}</div>
+      ${trace()}
+      <p class="goal">${next ? `<b>${next.name}</b><span class="num">${fmt(next.cost - state.points)} poin lagi</span>` : 'Semua hadiah sudah bisa kamu tukar'}</p>
+      <div class="actions"><button class="btn points" data-act="start" data-k="start">Setor barang</button><button class="btn ghost" data-act="tab" data-id="tukar" data-k="go-tukar">Tukar poin</button></div>
+    </section>
+    <div class="head"><h2>Bank sampah terdekat</h2><button class="btn text" data-act="tab" data-id="lokasi" data-k="go-lokasi">Lihat peta</button></div>
+    <ul class="list">${BANKS.slice(0, 2).map(bankRow).join('')}</ul>
+    <div class="head"><h2>Poin per barang</h2></div>
+    <ul class="list">${ITEMS.map(i => `<li class="row">${tile(i.icon, i.color)}<span class="grow"><b>${i.name}</b>${i.info ? `<span class="muted">${i.info}</span>` : ''}</span><span class="end">${pts(i.points)}</span></li>`).join('')}</ul>
+  </main>`;
+}
+
+function map(show) {
+  return `<svg class="map" viewBox="0 0 360 260" role="group" aria-label="Peta contoh bank sampah di sekitarmu">
+    <path d="M0 40C70 20 120 60 190 34S310 12 360 30V0H0z" fill="var(--map-water)"/>
+    <rect x="196" y="196" width="66" height="48" rx="8" fill="var(--map-park)"/><rect x="24" y="118" width="52" height="40" rx="8" fill="var(--map-park)"/>
+    <g class="road"><path d="M-5 174H365M150-5V265M274 40V265" stroke-width="13"/><path d="M-5 100H365M44 60V265M212 60V174M150 224H365M96 100V265" stroke-width="6"/></g>
+    <text class="label" x="168" y="191">Jl. Cempaka Raya</text><text class="label" x="20" y="22">Sungai</text>
+    <circle cx="150" cy="150" r="20" fill="#ff7a1a" opacity=".25"/><circle cx="150" cy="150" r="8" fill="#ff7a1a" stroke="#fff" stroke-width="3"/>
+    <text class="label" x="164" y="154">Kamu</text>
+    ${BANKS.map(b => `<g class="pin ${b.open ? '' : 'off'} ${show(b) ? '' : 'out'}" role="button" tabindex="0" data-act="bank" data-id="${b.id}" data-k="pin${b.id}" aria-label="${b.name}, ${km(b.km)}, ${b.hours}" transform="translate(${b.x} ${b.y})">
+      <circle cy="-20" r="25" fill="transparent"/><path d="M0 0C-5-8-16-15-16-26a16 16 0 0 1 32 0C16-15 5-8 0 0z"/><text y="-21">${b.id}</text></g>`).join('')}
+  </svg>`;
+}
+
+function lokasi() {
+  const show = state.filter ? FILTERS[state.filter][1] : () => true;
+  return `<main class="maps">${bar('Lokasi')}
+    <div class="map-box">${map(show)}
+    <div class="chips">${Object.entries(FILTERS).map(([id, [label]]) => `<button class="chip" data-act="filter" data-id="${id}" data-k="f-${id}" aria-pressed="${state.filter === id}"><span>${state.filter === id ? icon('check') : ''}${label}</span></button>`).join('')}</div></div>
+    <ul class="list">${BANKS.map(mapRow(show)).join('')}</ul>
+  </main>`;
+}
+
+function tukar() {
+  return `<main>${bar('Tukar poin')}
+    <section class="balance"><div class="balance-top"><div><p>Poin kamu</p><div class="total num" data-points>${fmt(state.points)}</div></div>${mascot(false)}</div></section>
+    <ul class="list">${REWARDS.map(r => {
+      const short = r.cost - state.points;
+      return `<li><button class="row" data-act="reward" data-id="${r.id}" data-k="r-${r.id}" ${short > 0 ? 'disabled' : ''}>${tile(r.icon, r.color)}
+        <span class="grow"><b>${r.name}</b><span class="muted">${short > 0 ? `Kurang ${fmt(short)} poin` : r.info}</span></span>
+        <span class="end">${pts(fmt(r.cost))}</span></button></li>`;
+    }).join('')}</ul></main>`;
+}
+
+const riwayat = () => `<main>${bar('Riwayat')}${state.history.length ? `<ul class="list">${state.history.map(historyRow).join('')}</ul>`
+  : `<div class="empty">${mascot(false)}<h2>Belum ada riwayat</h2><p class="muted">Setoran dan penukaran poinmu akan muncul di sini.</p><button class="btn fill" data-act="start" data-k="start">Setor barang</button></div>`}</main>`;
+const FIELDS = {
+  name: { label: 'Nama', icon: 'user', attrs: 'autocomplete="name" maxlength="40" required pattern=".*\\S.*" title="Isi namamu"' },
+  phone: { label: 'Nomor HP', icon: 'phone', attrs: 'type="tel" autocomplete="tel" required pattern="0[0-9 \\-]{8,15}" title="Mulai dengan 0, contoh 0812-0000-0000"' },
+  email: { label: 'Email', icon: 'mail', attrs: 'type="email" autocomplete="email" maxlength="80"' },
+};
+const lower = field => FIELDS[field].label.replace(/^./, c => c.toLowerCase());
+const same = (field, a, b) => { const plain = text => field === 'phone' ? text.replace(/\D/g, '') : field === 'email' ? text.toLowerCase() : text; return plain(a) === plain(b); };
+const AUTH = ['masuk', 'daftar'];
+function auth() {
+  const baru = state.tab === 'daftar';
+  return `<main class="auth">
+    <header><div><p class="word">reLoop</p><p>Ubah sampah jadi hadiah.</p></div>
+      <button class="icon-btn" data-act="theme" data-k="theme" aria-label="Ganti tema terang atau gelap">${icon('theme')}</button></header>
+    <div class="greet">${mascot(false)}<p class="bubble">${baru ? 'Kenalan dulu, yuk!' : 'Halo! Siap setor lagi?'}</p></div>
+    <section><h1 tabindex="-1">${baru ? 'Daftar' : 'Masuk'}</h1>
+      <form data-form="${baru ? 'signup' : 'signin'}">
+        ${baru ? `<label>Nama<input name="name" ${FIELDS.name.attrs}></label>` : ''}
+        ${baru ? `<label>Nomor HP<input name="phone" ${FIELDS.phone.attrs}></label><label>Email (opsional)<input name="email" ${FIELDS.email.attrs}></label>`
+          : '<label>Nomor HP atau email<input name="login" autocomplete="username" maxlength="80" required pattern="0[0-9 \\-]{8,15}|[^@ ]+@[^@ ]+" title="Isi nomor HP yang diawali 0, atau email"></label>'}
+        <div class="pass"><label>Kata sandi<input name="password" type="${state.peek ? 'text' : 'password'}" required ${baru ? 'minlength="8" autocomplete="new-password" aria-describedby="pw"' : 'autocomplete="current-password"'}></label>
+          <button type="button" class="btn text" data-act="peek" data-k="peek" aria-label="${state.peek ? 'Sembunyikan' : 'Lihat'} kata sandi">${state.peek ? 'Tutup' : 'Lihat'}</button></div>
+        ${baru ? '<p class="muted" id="pw">Minimal 8 karakter.</p>' : '<button type="button" class="btn text forgot" data-act="forgot" data-k="forgot">Lupa kata sandi?</button>'}
+        <button class="btn fill wide">${baru ? 'Daftar' : 'Masuk'}</button>
+      </form>
+      <p class="swap">${baru ? 'Sudah punya akun?' : 'Belum punya akun?'}<button class="btn text" data-act="tab" data-id="${baru ? 'masuk' : 'daftar'}" data-k="swap">${baru ? 'Masuk' : 'Daftar'}</button></p>
+    </section></main>`;
+}
+
+function profil() {
+  const done = state.history.filter(h => h.points > 0 && !h.pending);
+  const stats = [[state.points, 'Poin'], [done.reduce((n, h) => n + h.items, 0), 'Barang disetor'], [done.length, 'Setoran']];
+  return `<main>${bar('Profil', true)}
+    <section class="who">${avatar()}<h2>${esc(state.user.name)}</h2>
+      <button class="btn tonal" data-act="photo" data-k="photo">Ubah foto</button></section>
+    <ul class="stats">${stats.map(([n, label]) => `<li><b class="num">${fmt(n)}</b><span class="muted">${label}</span></li>`).join('')}</ul>
+    <div class="head"><h2>Akun terdaftar</h2></div>
+    <ul class="list">${Object.entries(FIELDS).map(([id, f]) => `<li><button class="row" data-act="change" data-id="${id}" data-k="change-${id}">${icon(f.icon)}
+      <span class="grow"><span class="muted">${f.label}</span><b class="num">${esc(state.user[id] || 'Belum diisi')}</b></span>${icon('next').replace('class="i"', 'class="i go"')}</button></li>`).join('')}</ul>
+    <div class="head"><h2>Pengaturan</h2></div>
+    <ul class="list"><li><button class="row" role="switch" aria-checked="${state.notify}" data-act="notify" data-k="notify">${icon('bell')}<span class="grow"><b>Notifikasi</b><span class="muted">Kabari kalau poin sudah masuk</span></span><span class="switch"></span></button></li>
+      <li><button class="row leave" data-act="logout" data-k="logout">${icon('logout')}<span class="grow"><b>Keluar</b></span></button></li></ul>
+  </main>`;
+}
+
+function pilihBarang() {
+  const { cart } = state, total = estimate(cart);
+  return `<main>${bar('Mau setor apa?', true)}
+    <ul class="list">${ITEMS.map(i => `<li class="row">${tile(i.icon, i.color)}<span class="grow"><b>${i.name}</b><span class="muted num">${i.info ? i.info + '<br>' : ''}${i.points} poin per barang</span></span>
+      <span class="stepper"><button class="icon-btn" data-act="less" data-id="${i.id}" data-k="less-${i.id}" aria-label="Kurangi ${i.name}" ${cart[i.id] ? '' : 'disabled'}>${icon('minus')}</button>
+      <output class="num" aria-label="Jumlah ${i.name}">${cart[i.id] || 0}</output>
+      <button class="icon-btn" data-act="more" data-id="${i.id}" data-k="more-${i.id}" aria-label="Tambah ${i.name}">${icon('plus')}</button></span></li>`).join('')}</ul>
+    <div class="fold ${cart.hp || cart.laptop ? '' : 'out'}"><div><div class="note">${icon('info')}<p>Cadangkan lalu hapus data pribadi di HP atau laptop sebelum disetor. Lepas juga kartu SIM dan kartu memori.</p></div></div></div>
+    <div class="fold ${cart.baterai ? '' : 'out'}"><div><div class="note">${icon('info')}<p>Tutup kutub baterai dengan selotip. Kalau baterainya kembung, jangan ditekan atau ditusuk, dan beri tahu petugas.</p></div></div></div>
+  </main><div class="bottom"><div class="sum"><span class="muted">Perkiraan poin</span><strong>${pts(fmt(total))}</strong></div>
+    <button class="btn fill wide" data-act="next" data-k="next" ${total ? '' : 'disabled'}>Pilih bank sampah</button></div>`;
+}
+
+function pilihBank() {
+  return `<main>${bar('Setor ke mana?', true)}<div style="margin-bottom:16px">${tags(chosen(state.cart), i => `${state.cart[i.id]} ${i.name}`)}</div>
+    <ul class="list" role="radiogroup" aria-label="Bank sampah">${BANKS.map(b => {
+      const no = rejected(b, state.cart), on = state.bank === b.id;
+      return `<li role="none"><button class="row ${on ? 'selected' : ''}" role="radio" aria-checked="${on}" data-act="pick" data-id="${b.id}" data-k="pick${b.id}" ${no.length ? 'disabled' : ''}>
+        ${on ? `<span class="tile on">${icon('check')}</span>` : tile('pin', b.open ? '#5b7cff' : '#8b92a8')}<span class="grow"><b>${b.name}</b><span class="muted">${no.length ? `Tidak menerima ${no.map(i => i.name).join(', ')}` : bankInfo(b)}</span></span></button></li>`;
+    }).join('')}</ul></main>
+    <div class="bottom"><button class="btn fill wide" data-act="create" data-k="create" ${state.bank ? '' : 'disabled'}>Buat kode setor</button></div>`;
+}
+
+function fakeQr(seed) {
+  let n = seed, cells = '';
+  const finder = (x, y) => [[0, 0], [14, 0], [0, 14]].some(([a, b]) => x >= a && x < a + 7 && y >= b && y < b + 7);
+  for (let y = 0; y < 21; y++) for (let x = 0; x < 21; x++) {
+    n = (n * 1103515245 + 12345) % 2147483648;
+    if (!finder(x, y) && n > 1073741824) cells += `M${x} ${y}h1v1h-1z`;
+  }
+  const eyes = [[0, 0], [14, 0], [0, 14]].map(([x, y]) => `<path d="M${x + .5} ${y + .5}h6v6h-6z" fill="none" stroke="#111"/><path d="M${x + 2} ${y + 2}h3v3h-3z"/>`).join('');
+  return `<svg class="qr" viewBox="0 0 21 21" role="img" aria-label="Contoh kode QR" fill="#111"><path d="${cells}"/>${eyes}</svg>`;
+}
+
+function kodeSetor() {
+  const d = state.deposit, bank = BANKS.find(b => b.id === d.bank);
+  if (!d.pending) return `<main>${bar('Setoran selesai', true)}<div class="win cheer">${mascot(true)}<div class="total num">${coin}+${fmt(d.points)}</div>
+    <p>Barangmu sudah diterima ${bank.name}. Total poinmu sekarang ${fmt(state.points)}.</p></div></main>
+    <div class="bottom"><button class="btn fill wide" data-act="tab" data-id="tukar" data-k="done">Tukar poin</button></div>`;
+  return `<main>${bar('Kode setor', true)}<div class="code">${fakeQr(+d.code.slice(4))}<strong class="num">${d.code}</strong>
+      <p class="muted">Tunjukkan kode ini ke petugas. Poin masuk setelah barangmu dicek.</p></div>
+    <ul class="list"><li class="row">${tile('pin', '#5b7cff')}<span class="grow"><b>${bank.name}</b><span class="muted">${bank.address}<br>${bankInfo(bank)}</span></span></li>
+      <li class="row">${tile('box', '#ffa94d')}<span class="grow"><b>Perkiraan <span class="num">${fmt(d.points)}</span> poin</b><span class="muted">${d.detail}</span></span></li></ul></main>
+    <div class="bottom"><button class="btn demo wide" data-act="verify" data-k="verify">Demo: petugas menerima barang</button></div>`;
+}
+
+function sheet() {
+  const s = state.sheet;
+  if (s.type === 'change') {
+    const old = state.user[s.field] || '', error = s.error ? `<p class="error" id="er" role="alert">${s.error}</p>` : '', bad = s.error ? 'aria-invalid="true" aria-describedby="er"' : '';
+    if (!s.code) return `<h2 id="st" tabindex="-1">${old ? 'Ganti' : 'Tambah'} ${lower(s.field)}</h2><form data-form="sendCode">
+      <label>${FIELDS[s.field].label} baru<input name="value" value="${esc(old)}" ${FIELDS[s.field].attrs} required data-focus ${bad}></label>${error}
+      <p class="muted">Kode verifikasi akan dikirim ke ${s.field === 'name' ? `nomor HP ${esc(state.user.phone)}` : `${lower(s.field)} baru itu`}.</p>
+      <div class="actions"><button type="button" class="btn text" data-act="close">Batal</button><button class="btn fill">Kirim kode</button></div></form>`;
+    return `<h2 id="st" tabindex="-1">Masukkan kode</h2><form data-form="confirm">
+      <p>Kami mengirim 6 angka ke <b class="num">${esc(s.field === 'name' ? state.user.phone : s.value)}</b>.</p>
+      <label>Kode verifikasi<input class="otp" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required pattern="[0-9]{6}" title="Isi 6 angka" data-focus ${bad}></label>${error}
+      <p class="demo-code">Demo, belum ada SMS atau email. Kodenya <b class="num">${s.code}</b></p>
+      <button type="button" class="btn text" data-act="resend">Kirim ulang kode</button>
+      <div class="actions"><button type="button" class="btn text" data-act="close">Batal</button><button class="btn fill">Verifikasi</button></div></form>`;
+  }
+  if (s.type === 'bank') {
+    const b = BANKS.find(b => b.id === s.id);
+    return `<h2 id="st" tabindex="-1">${b.name}</h2><p class="muted">${bankInfo(b)}</p>
+      <dl><div><dt>Alamat</dt><dd>${b.address}</dd></div>
+      <div><dt>Barang yang diterima</dt><dd>${tags(ITEMS.filter(i => b.accepts.includes(i.id)))}</dd></div>
+      <div><dt>Penjemputan</dt><dd>${b.pickup ? 'Bisa dijemput untuk barang besar' : 'Antar sendiri'}</dd></div></dl>
+      <div class="actions"><button class="btn tonal" data-act="route">Petunjuk arah</button><button class="btn fill" data-act="start" data-id="${b.id}">Setor di sini</button></div>`;
+  }
+  const r = REWARDS.find(r => r.id === s.id);
+  if (s.voucher) return `<h2 id="st" tabindex="-1">Penukaran berhasil</h2><p class="muted" style="margin:4px 0 16px">${r.name}. ${r.info}.</p>
+    <div class="code">${scene(r.id)}<span class="muted">Kode voucher contoh</span><strong class="num">${s.voucher}</strong></div>
+    <div class="actions"><button class="btn fill" data-act="close">Selesai</button></div>`;
+  return `<h2 id="st" tabindex="-1">Tukar ${fmt(r.cost)} poin?</h2><p style="margin-top:8px">Kamu akan mendapat ${r.name}. Sisa poinmu ${fmt(state.points - r.cost)}.</p>
+    <div class="actions"><button class="btn text" data-act="close">Batal</button><button class="btn fill" data-act="redeem" data-id="${r.id}">Tukar poin</button></div>`;
+}
+
+const GLIDE = 'cubic-bezier(.22, 1, .36, 1)';
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const parse = html => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+
+// Node lama dipertahankan supaya transisi CSS, fokus, dan posisi scroll tidak terputus.
+function morph(from, to) {
+  for (const { name } of [...from.attributes]) if (!to.hasAttribute(name)) from.removeAttribute(name);
+  for (const { name, value } of to.attributes) if (from.getAttribute(name) !== value) from.setAttribute(name, value);
+  const old = [...from.childNodes], next = [...to.childNodes];
+  next.forEach((n, i) => {
+    const o = old[i];
+    if (!o) from.append(n);
+    else if (o.nodeName !== n.nodeName || o.dataset?.form !== n.dataset?.form) o.replaceWith(n);
+    else if (n.nodeType === Node.ELEMENT_NODE) morph(o, n);
+    else if (o.data !== n.data) o.data = n.data;
+  });
+  old.slice(next.length).forEach(o => o.remove());
+}
+
+const VIEWS = { masuk: auth, daftar: auth, beranda, lokasi, tukar, riwayat, step1: pilihBarang, step2: pilihBank, step3: kodeSetor, done: kodeSetor, profil };
+const ORDER = Object.keys(VIEWS);
+let page = null, lastView = '', panel = null, scrim = null, returnKey = null, shownPoints = state.points;
+
+$('nav').innerHTML = `<span class="nav-pad"><svg viewBox="-50 -20 100 60" aria-hidden="true">
+    <path d="M-44 32h88" stroke="var(--hero)" stroke-width="6"/><rect x="-30" y="-20" width="60" height="60" rx="14" fill="var(--hero)"/>
+    <path d="M-46 32.500h3L-20 10M46 32.500h-3L20 10" fill="none" stroke="var(--orange)" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="-24" y="-14" width="48" height="48" rx="10" fill="var(--orange)"/></svg></span>
+  ${TABS.map(([id, label, ic]) => `<button data-act="tab" data-id="${id}" data-k="tab-${id}"><span class="pill">${icon(ic)}</span>${label}</button>`).join('')}`;
+
+function renderPage() {
+  const view = state.step === 3 && !state.deposit.pending ? 'done' : state.step ? `step${state.step}` : state.tab;
+  const fresh = parse(`<div class="page ${state.step || !TABS.some(([id]) => id === state.tab) ? 'flow' : ''}">${VIEWS[view]()}</div>`);
+  if (view === lastView) {
+    morph(page, fresh);
+    if (document.activeElement?.disabled) page.querySelector('h1').focus({ preventScroll: true });
+    return;
+  }
+  const old = page, side = ORDER.indexOf(view) > ORDER.indexOf(lastView) ? 1 : -1;
+  const hadFocus = old?.contains(document.activeElement);
+  page = fresh;
+  $('pages').prepend(page);
+  lastView = view;
+  if (!old) return;
+  old.inert = true;
+  if (hadFocus) page.querySelector('h1').focus({ preventScroll: true });
+  if (calm()) return old.remove();
+  old.animate({ opacity: 0, transform: `translateX(${side * -28}px)` }, { duration: 140, easing: 'ease-in', fill: 'forwards' }).onfinish = () => old.remove();
+  page.animate({ opacity: [0, 1] }, { duration: 260, delay: 60, easing: 'ease-out', fill: 'backwards' });
+  page.animate({ transform: [`translateX(${side * 44}px)`, 'none'] }, { duration: 520, delay: 60, easing: GLIDE, fill: 'backwards' });
+}
+
+function renderNav() {
+  const tab = TABS.findIndex(([id]) => id === state.tab);
+  $('nav').classList.toggle('away', !!state.step || tab < 0);
+  if (tab >= 0) $('nav').style.setProperty('--tab', tab);
+  for (const b of $('nav').querySelectorAll('button')) b.dataset.id === state.tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
+}
+
+function renderSheet() {
+  $('app').inert = !!state.sheet;
+  if (!state.sheet) {
+    if (!panel) return;
+    const gone = [panel, scrim];
+    panel = scrim = null;
+    page.querySelector(`[data-k="${returnKey}"]`)?.focus({ preventScroll: true });
+    if (calm()) return gone.forEach(el => el.remove());
+    gone.forEach(el => { el.inert = true; el.style.pointerEvents = 'none'; });
+    gone[0].animate({ transform: 'translateY(100%)' }, { duration: 280, easing: 'cubic-bezier(.5, 0, .8, .4)', fill: 'forwards' }).onfinish = () => gone.forEach(el => el.remove());
+    gone[1].animate({ opacity: 0 }, { duration: 280, fill: 'forwards' });
+    return;
+  }
+  const fresh = parse(`<section class="sheet" role="dialog" aria-modal="true" aria-labelledby="st">${sheet()}</section>`);
+  if (panel) {
+    const before = panel.offsetHeight;
+    morph(panel, fresh);
+    if (!calm()) panel.animate({ transform: [`translateY(${panel.offsetHeight - before}px)`, 'none'] }, { duration: 460, easing: GLIDE });
+  } else {
+    scrim = parse('<div class="scrim" data-act="close"></div>');
+    panel = fresh;
+    $('overlay').append(scrim, panel);
+    if (!calm()) {
+      scrim.animate({ opacity: [0, 1] }, { duration: 300, easing: 'ease-out' });
+      panel.animate({ transform: ['translateY(100%)', 'none'] }, { duration: 520, easing: GLIDE });
+    }
+  }
+  (panel.querySelector('[data-focus]') || panel.querySelector('h2')).focus({ preventScroll: true });
+}
+
+function countPoints() {
+  const el = page.querySelector('[data-points]'), from = shownPoints, to = state.points;
+  if (!el || from === to) return;
+  shownPoints = to;
+  if (calm()) return;
+  const sameGoal = nextReward(from) === nextReward(to);
+  page.querySelector('.lit')?.animate({ strokeDasharray: [sameGoal ? rewardPart(from) : 0, rewardPart(to)].map(p => `${p * 100} 200`) }, { duration: 900, easing: GLIDE });
+  for (const node of page.querySelectorAll('.node'))
+    if (node.dataset.cost > from && node.dataset.cost <= to) node.animate({ transform: ['scale(.6)', 'scale(1.12)', 'none'], easing: ['ease-out', 'ease-in-out'] }, { duration: 620, delay: 200, fill: 'backwards' });
+  const start = performance.now();
+  (function tick(now) {
+    const t = Math.min(1, Math.max(0, (now - start) / 900));
+    el.textContent = fmt(Math.round(from + (to - from) * (1 - (1 - t) ** 4)));
+    if (t < 1 && el.isConnected && shownPoints === to) requestAnimationFrame(tick);
+  })(start);
+}
+
+function render() {
+  if (state.sheet && !panel) {
+    returnKey = document.activeElement?.dataset?.k;
+    $('snack').textContent = '';
+  }
+  renderPage();
+  renderNav();
+  renderSheet();
+  countPoints();
+  session.save(AUTH.includes(state.tab) ? null : account());
+}
+
+let snackTimer;
+function snack(text) {
+  $('snack').textContent = text;
+  clearTimeout(snackTimer);
+  snackTimer = setTimeout(() => $('snack').textContent = '', 4000);
+}
+const otp = () => String(Math.floor(100000 + Math.random() * 900000));
+const randomCode = () => String(Math.floor(1000 + Math.random() * 9000));
+
+// Foto dipotong persegi dan dikecilkan supaya muat di penyimpanan sesi.
+async function setPhoto(file) {
+  try {
+    const image = await createImageBitmap(file), side = Math.min(image.width, image.height);
+    const canvas = Object.assign(document.createElement('canvas'), { width: 288, height: 288 }), pen = canvas.getContext('2d');
+    pen.fillStyle = '#fff';
+    pen.fillRect(0, 0, 288, 288);
+    pen.drawImage(image, (image.width - side) / 2, (image.height - side) / 2, side, side, 0, 0, 288, 288);
+    state.user.photo = canvas.toDataURL('image/jpeg', .85);
+  } catch {
+    snack('File itu bukan gambar yang bisa dibuka. Coba foto lain.');
+  }
+  render();
+}
+
+const actions = {
+  tab(id) { Object.assign(state, { tab: id, step: 0, sheet: null, peek: false }); },
+  theme() {
+    const root = document.documentElement;
+    const dark = root.style.colorScheme ? root.style.colorScheme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    root.style.colorScheme = dark ? 'light' : 'dark';
+  },
+  filter(id) { state.filter = state.filter === id ? null : id; },
+  bank(id) { state.sheet = { type: 'bank', id: +id }; },
+  reward(id) { state.sheet = { type: 'reward', id }; },
+  close() { state.sheet = null; },
+  route() { snack('Di aplikasi jadi, tombol ini membuka peta dengan rute.'); },
+  start(id) { Object.assign(state, { step: 1, cart: {}, bank: id ? +id : null, sheet: null }); },
+  back() { if (state.step) state.step = state.step === 2 ? 1 : 0; else state.tab = 'beranda'; },
+  change(id) { state.sheet = { type: 'change', field: id }; },
+  sendCode(form) {
+    const s = state.sheet, value = form.get('value').trim();
+    if (same(s.field, value, state.user[s.field] || '')) s.error = `Itu masih ${lower(s.field)} yang sekarang.`;
+    else Object.assign(s, { value, code: otp(), error: '' });
+  },
+  resend() { Object.assign(state.sheet, { code: otp(), error: '' }); },
+  confirm(form) {
+    const s = state.sheet;
+    if (form.get('code') !== s.code) { s.error = 'Kodenya salah. Cek lagi, atau kirim ulang.'; return; }
+    state.user[s.field] = s.value;
+    state.sheet = null;
+    snack(`${FIELDS[s.field].label} berhasil diganti.`);
+  },
+  photo() {
+    const input = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*' });
+    input.onchange = () => setPhoto(input.files[0]);
+    input.click();
+  },
+  notify() { state.notify = !state.notify; },
+  logout() { actions.tab('masuk'); },
+  peek() { state.peek = !state.peek; },
+  forgot() { snack('Di aplikasi jadi, tautan ganti kata sandi dikirim ke nomor HP-mu.'); },
+  signin(form) {
+    const id = form.get('login').trim(), key = id.includes('@') ? 'email' : 'phone';
+    if (!same(key, id, state.user[key] || '')) Object.assign(state, structuredClone(DEMO), { user: { ...DEMO.user, [key]: id } });
+    shownPoints = state.points;
+    actions.tab('beranda');
+  },
+  signup(form) {
+    Object.assign(state, { user: { name: form.get('name').trim(), phone: form.get('phone').trim(), email: form.get('email').trim() }, points: 0, notify: true, history: [], filter: null });
+    shownPoints = 0;
+    actions.tab('beranda');
+    snack('Akunmu jadi. Yuk, setor barang pertamamu!');
+  },
+  more(id) { state.cart[id] = (state.cart[id] || 0) + 1; },
+  less(id) { state.cart[id] = Math.max(0, (state.cart[id] || 0) - 1); },
+  next() {
+    const bank = BANKS.find(b => b.id === state.bank);
+    if (bank && rejected(bank, state.cart).length) state.bank = null;
+    state.step = 2;
+  },
+  pick(id) { state.bank = +id; },
+  create() {
+    const bank = BANKS.find(b => b.id === state.bank);
+    state.deposit = { title: bank.name, bank: bank.id, detail: describe(state.cart), points: estimate(state.cart), items: chosen(state.cart).reduce((n, i) => n + state.cart[i.id], 0), when: 'Hari ini', code: 'STR-' + randomCode(), pending: true };
+    state.history.unshift(state.deposit);
+    state.step = 3;
+  },
+  resume(code) { state.deposit = state.history.find(h => h.code === code); state.step = 3; },
+  verify() {
+    if (!state.deposit.pending) return;
+    state.deposit.pending = false;
+    state.points += state.deposit.points;
+  },
+  redeem(id) {
+    const r = REWARDS.find(r => r.id === id);
+    if (state.points < r.cost) return;
+    state.points -= r.cost;
+    state.history.unshift({ title: r.name, detail: 'Penukaran poin', points: -r.cost, when: 'Hari ini' });
+    state.sheet.voucher = `${randomCode()}-${randomCode()}`;
+  },
+};
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const act = () => { actions[el.dataset.act](el.dataset.id); render(); };
+  if (el.dataset.act === 'theme' && document.startViewTransition && !calm()) return document.startViewTransition(act);
+  act();
+});
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  actions[e.target.dataset.form](new FormData(e.target));
+  render();
+});
+// Judul tidak boleh berhenti setengah jalan antara besar dan kecil.
+document.addEventListener('scrollend', e => {
+  const el = e.target, top = el.scrollTop;
+  if (el.localName !== 'main' || !el.querySelector('.bar') || top <= 0 || top >= 56 || el.scrollHeight - el.clientHeight < 56 || calm()) return;
+  el.scrollTo({ top: top < 28 ? 0 : 56, behavior: 'smooth' });
+}, true);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && state.sheet) { actions.close(); render(); }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.pin')) {
+    e.preventDefault();
+    e.target.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  }
+});
+
+console.assert(estimate({ hp: 1, kabel: 4 }) === 250, 'estimasi poin');
+console.assert(rejected(BANKS[1], { hp: 1, layar: 1 }).length === 1, 'bank menolak barang besar');
+console.assert(same('phone', '0812-0000-0000', '081200000000') && !same('name', 'Sari', 'sari'), 'data yang sama');
+console.assert(rewardPart(0) === 0 && rewardPart(750) === .5 && rewardPart(9999) === 1, 'progres hadiah');
+render();
+</script>
+</body>
+</html>
